@@ -477,12 +477,19 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
   }
 
   .crud-header-actions {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .crud-header-actions :deep(.el-button + .el-button) {
+    margin-left: 0;
   }
 
   .crud-title {
@@ -606,5 +613,20 @@
   .image-tip-highlight {
     font-weight: 600;
     color: var(--el-color-primary);
+  }
+
+  @media (max-width: 768px) {
+    .crud-page {
+      padding: 10px;
+    }
+
+    .crud-header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .crud-header-actions {
+      width: 100%;
+    }
   }
 </style>

@@ -33,6 +33,14 @@ export interface Song {
   updateTime?: string
 }
 
+export interface SongMediaBatchStatus {
+  running: boolean
+  total: number
+  processed: number
+  success: number
+  failed: number
+}
+
 export interface SongType {
   id?: number
   name: string
@@ -117,6 +125,21 @@ export const batchDeleteSongs = (ids: number[]) =>
 
 export const batchUpdateSongType = (ids: number[], typeId: number | null) =>
   request.put<number>({ url: '/api/admin/songs/batch/type', data: { ids, typeId } })
+
+export const cleanInvalidSongs = (dryRun = false) =>
+  request.post<number>({ url: `/api/admin/songs/clean-invalid?dryRun=${dryRun}` })
+
+export const startFetchMissingLyrics = () =>
+  request.post<SongMediaBatchStatus>({ url: '/api/admin/songs/fetch-missing-lyrics' })
+
+export const getFetchMissingLyricsStatus = () =>
+  request.get<SongMediaBatchStatus>({ url: '/api/admin/songs/fetch-missing-lyrics/status' })
+
+export const startFetchMissingCovers = () =>
+  request.post<SongMediaBatchStatus>({ url: '/api/admin/songs/fetch-missing-covers' })
+
+export const getFetchMissingCoversStatus = () =>
+  request.get<SongMediaBatchStatus>({ url: '/api/admin/songs/fetch-missing-covers/status' })
 
 export const uploadSong = (file: File) => {
   const formData = new FormData()

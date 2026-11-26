@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onMounted, ref } from 'vue'
+  import { computed, onMounted, onUnmounted, ref } from 'vue'
   import {
     ElButton,
     ElDialog,
@@ -15,17 +15,23 @@
   import {
     batchDeleteSongs,
     batchUpdateSongType,
+    cleanInvalidSongs,
     createSong,
     deleteSong,
     fetchSongArtist,
     fetchSongCover,
     fetchSongLyrics,
+    getFetchMissingCoversStatus,
+    getFetchMissingLyricsStatus,
     getLrcOptions,
     getSongPage,
     getSongTypeOptions,
+    startFetchMissingCovers,
+    startFetchMissingLyrics,
     updateSong,
     uploadSong,
-    type Song
+    type Song,
+    type SongMediaBatchStatus
   } from '@/api/music'
 
   const crudRef = ref<InstanceType<typeof CrudPage>>()
@@ -40,6 +46,11 @@
   const batchTypeVisible = ref(false)
   const batchTypeId = ref<number | null>(null)
   const batchSaving = ref(false)
+  const cleaningInvalid = ref(false)
+  const lyricsTask = ref<SongMediaBatchStatus | null>(null)
+  const coversTask = ref<SongMediaBatchStatus | null>(null)
+  let lyricsTimer: number | null = null
+  let coversTimer: number | null = null
   let batchTypeRows: any[] = []
   let batchTypeClear: (() => void) | null = null
 
@@ -265,6 +276,38 @@
     }
   }
 
+  const handleCleanInvalid = async () => {
+    try {
+      const preview = await cleanInvalidSongs(true)
+      const count = preview.data || 0
+      if (!count) {
+        ElMessage.success('没有需要清理的乱码歌曲')
+        return
+      }
+      await ElMessageBox.confirm(
+        `检测到 ${count} 首名称不是中文或英文的歌曲（乱码歌曲），删除后不可恢复，是否继续？`,
+        '清理乱码歌曲',
+        {
+          type: 'warning',
+          confirmButtonText: '删除',
+          cancelButtonText: '取消'
+        }
+      )
+    } catch {
+      return
+    }
+    cleaningInvalid.value = true
+    try {
+      const res = await cleanInvalidSongs(false)
+      ElMessage.success(`已删除 ${res.data} 首乱码歌曲`)
+      await crudRef.value?.reload()
+    } catch {
+      // 请求错误已由 request 层提示
+    } finally {
+      cleaningInvalid.value = false
+    }
+  }
+
   const openBatchType = (rows: any[], clear: () => void) => {
     if (!rows.length) return
     batchTypeRows = rows
@@ -293,7 +336,115 @@
     }
   }
 
-  onMounted(loadOptions)
+  const stopLyricsPolling = () => {
+    if (lyricsTimer != null) {
+      window.clearInterval(lyricsTimer)
+      lyricsTimer = null
+    }
+  }
+
+  const stopCoversPolling = () => {
+    if (coversTimer != null) {
+      window.clearInterval(coversTimer)
+      coversTimer = null
+    }
+  }
+
+  const pollLyricsStatus = () => {
+    if (lyricsTimer != null) return
+    lyricsTimer = window.setInterval(async () => {
+      try {
+        const res = await getFetchMissingLyricsStatus()
+        lyricsTask.value = res.data
+        if (!res.data.running) {
+          stopLyricsPolling()
+          ElMessage.success(
+            `歌词获取完成：成功 ${res.data.success} 首，失败 ${res.data.failed} 首`
+          )
+          await crudRef.value?.reload()
+          await loadOptions()
+        }
+      } catch {
+        stopLyricsPolling()
+      }
+    }, 2000)
+  }
+
+  const pollCoversStatus = () => {
+    if (coversTimer != null) return
+    coversTimer = window.setInterval(async () => {
+      try {
+        const res = await getFetchMissingCoversStatus()
+        coversTask.value = res.data
+        if (!res.data.running) {
+          stopCoversPolling()
+          ElMessage.success(
+            `封面获取完成：成功 ${res.data.success} 首，失败 ${res.data.failed} 首`
+          )
+          await crudRef.value?.reload()
+        }
+      } catch {
+        stopCoversPolling()
+      }
+    }, 2000)
+  }
+
+  const handleFetchMissingLyrics = async () => {
+    if (lyricsTask.value?.running) return
+    try {
+      const res = await startFetchMissingLyrics()
+      lyricsTask.value = res.data
+      if (!res.data.running) {
+        ElMessage.success('没有缺少歌词的歌曲')
+        return
+      }
+      ElMessage.success(`开始获取歌词，共 ${res.data.total} 首`)
+      pollLyricsStatus()
+    } catch {
+      // 请求错误已由 request 层提示
+    }
+  }
+
+  const handleFetchMissingCovers = async () => {
+    if (coversTask.value?.running) return
+    try {
+      const res = await startFetchMissingCovers()
+      coversTask.value = res.data
+      if (!res.data.running) {
+        ElMessage.success('没有缺少封面的歌曲')
+        return
+      }
+      ElMessage.success(`开始获取封面，共 ${res.data.total} 首`)
+      pollCoversStatus()
+    } catch {
+      // 请求错误已由 request 层提示
+    }
+  }
+
+  const loadTaskStatus = async () => {
+    try {
+      const [lyrics, covers] = await Promise.all([
+        getFetchMissingLyricsStatus(),
+        getFetchMissingCoversStatus()
+      ])
+      lyricsTask.value = lyrics.data
+      coversTask.value = covers.data
+      if (lyrics.data.running) pollLyricsStatus()
+      if (covers.data.running) pollCoversStatus()
+    } catch {
+      // 状态检查失败时忽略
+    }
+  }
+
+  onMounted(async () => {
+    await loadOptions()
+    await loadTaskStatus()
+  })
+
+  onUnmounted(() => {
+    stopLyricsPolling()
+    stopCoversPolling()
+  })
 </script>
 
 <template>
@@ -313,6 +464,33 @@
       <ElButton type="primary" @click="openBatchType(rows, clear)">批量设置类型</ElButton>
     </template>
     <template #header-actions>
+      <ElButton type="danger" plain :loading="cleaningInvalid" @click="handleCleanInvalid">
+        清理乱码歌曲
+      </ElButton>
+      <ElButton
+        type="warning"
+        plain
+        :loading="lyricsTask?.running"
+        @click="handleFetchMissingLyrics"
+      >
+        {{
+          lyricsTask?.running
+            ? `获取歌词 ${lyricsTask.processed}/${lyricsTask.total}`
+            : '一键获取歌词'
+        }}
+      </ElButton>
+      <ElButton
+        type="success"
+        plain
+        :loading="coversTask?.running"
+        @click="handleFetchMissingCovers"
+      >
+        {{
+          coversTask?.running
+            ? `获取封面 ${coversTask.processed}/${coversTask.total}`
+            : '一键获取封面'
+        }}
+      </ElButton>
       <ElButton type="primary" :loading="uploading" @click="triggerUpload">
         {{ uploading && uploadProgress ? `上传中 ${uploadProgress}` : '上传音乐' }}
       </ElButton>

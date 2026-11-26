@@ -22,6 +22,17 @@ public class AsyncConfig {
         return executor;
     }
 
+    @Bean(name = "songBatchExecutor")
+    public Executor songBatchExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(2);
+        executor.setQueueCapacity(2);
+        executor.setThreadNamePrefix("song-batch-");
+        executor.initialize();
+        return executor;
+    }
+
     @Bean(name = "mvcAsyncExecutor")
     public ThreadPoolTaskExecutor mvcAsyncExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
