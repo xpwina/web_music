@@ -202,7 +202,7 @@
 	onReachBottom(() => {
 		pageNum.value++;
 
-		searchSongs(keyword.value, { page: pageNum.value, size: 10}).then(res => {
+		searchSongs(keyword.value, { page: pageNum.value, size: 20}).then(res => {
 			// results.value = [];
 			for(var i = 0; i < res.records.length; i++){
 				results.value.push(res.records[i]);
@@ -236,7 +236,7 @@
 		// })
 		pageNum.value = 1;
 
-		searchSongs(keyword.value, { page: pageNum.value, size: 10}).then(res => {
+		searchSongs(keyword.value, { page: pageNum.value, size: 20}).then(res => {
 			results.value = [];
 			for(var i = 0; i < res.records.length; i++){
 				results.value.push(res.records[i]);
