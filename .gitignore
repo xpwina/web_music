@@ -1,0 +1,32 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 后端构建产物与运行数据
+back-win7/target/
+back-win7/storage/
+back-win7/web/
+logs/
+*.log
+
+# 后台前端构建产物
+win7-back/apps/admin/dist/
+win7-back/apps/admin/dist-*/
+win7-back/apps/docs/.vitepress/dist/
+win7-back/apps/docs/.vitepress/cache/
+
+# 前台编译产物
+front/music/unpackage/
+
+# 临时文件与归档
+.screenshots/
+.trae-html-share-packages/
+delete/
+*.zip
+
+# IDE / 系统
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

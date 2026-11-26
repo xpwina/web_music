@@ -1,0 +1,23 @@
+<template>
+  <view
+    :class="{ 'nut-theme-dark': theme.isDark }"
+    :style="theme.themeVars"
+  >
+    <!-- 页面内容 -->
+  </view>
+</template>
+
+<script>
+import { useThemeStore } from '@/stores/theme'
+
+export default {
+  computed: {
+    theme() {
+      return useThemeStore()
+    }
+  },
+  onShow() {
+    this.theme.applySystemTheme()
+  }
+}
+</script>

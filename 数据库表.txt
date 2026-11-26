@@ -1,0 +1,117 @@
+song表
+id 歌曲id
+name 歌曲名称
+author 歌曲作者（可空）
+lrc_id 歌词id（可空）
+play_count 播放次数
+collect_count 收藏总数
+type_id 类型id（可空）
+photo 封面（可空）
+link 下载链接（可空）
+is_prefer 是否推荐
+is_hot 是否热门
+can_download 是否可下载
+status 状态
+create_time 创建时间
+update_time 更新时间
+
+song_type表
+id 类型id
+name 类型名称
+status 状态
+create_time 创建时间
+update_time 更新时间
+
+song_list表
+id 歌单id
+name 歌单名称
+user_id 用户id（0）官方
+collect_count 收藏量
+total_play_count 总播放量（歌曲总播放）
+photo 封面（可空）
+is_prefer 是否推荐
+is_hot 是否热门
+is_official 是否官方歌单
+is_private 是否私人歌单
+status 状态
+create_time 创建时间
+update_time 更新时间
+
+play_list_song表
+id 歌单歌曲中间表id
+song_list_id 歌单id
+song_id 歌曲id
+sort 排序
+create_time 创建时间
+update_time 更新时间
+
+user表
+id 用户id
+nickname 昵称（不能重复）
+username 用户名（不可更改）
+password 用户密码
+avatar 用户头像
+sex 用户性别
+signature 个性签名
+status 状态
+create_time 创建时间
+update_time 更新时间
+
+admin_user表
+id 用户id
+username 用户名
+password 用户密码
+avatar 用户头像
+status 状态
+create_time 创建时间
+update_time 更新时间
+
+lrc表
+id 歌词id
+path 歌词路径
+status 状态
+create_time 创建时间
+update_time 更新时间
+
+user_music_collect表
+id 音乐收藏id
+user_id 用户id
+music_id 音乐id
+create_time 创建时间
+update_time 更新时间
+
+config表
+id 配置id
+key 键
+value 值
+create_time 创建时间
+update_time 更新时间
+
+user_music_play表
+id 用户播放音乐表id
+user_id 用户id
+music_id 音乐id
+create_time 创建时间
+update_time 更新时间
+
+song_list_collect表
+id 歌单收藏中间表id
+user_id 用户id
+song_list_id 歌单id
+create_time 创建时间
+update_time 更新时间
+
+system_help表
+id 帮助与反馈id
+value 帮助与反馈内容
+status 状态
+create_time 创建时间
+update_time 更新时间
+
+banner表
+id 轮播图id
+image 图片路径
+link 跳转路径
+status 状态
+create_time 创建时间
+update_time 更新时间

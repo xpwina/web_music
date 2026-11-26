@@ -1,0 +1,8 @@
+win10
+cd d:\project\music_player\back
+.\mvnw.cmd spring-boot:run
+
+win7
+cd d:\project\music_player\back-win7
+.\mvnw.cmd spring-boot:run
+java -jar target\music-player-back-win7-0.0.1-SNAPSHOT.jar
