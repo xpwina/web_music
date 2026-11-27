@@ -46,7 +46,8 @@ export const usePlayerStore = defineStore('player', () => {
 			const song = currentSong.value
 			if (song && song.id && recordedSongId !== song.id) {
 				recordedSongId = song.id
-				recordSongPlay(song.id).then(() => {
+				const authStore = useAuthStore()
+				recordSongPlay(song.id, authStore.token).then(() => {
 					if (currentSong.value && currentSong.value.id === song.id) {
 						currentSong.value = {
 							...currentSong.value,
